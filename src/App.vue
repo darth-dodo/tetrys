@@ -161,7 +161,7 @@ const showSettings = ref(false)
 useTheme()
 
 // Use audio system
-const { playSound, startMusic, pauseMusic, resumeMusic, isMusicEnabled } = useAudio()
+const { playSound, startMusic, pauseMusic, resumeMusic, isMusicEnabled, cleanup: cleanupAudio } = useAudio()
 
 // Use achievements system - CACHED ONCE at component level
 const { triggerDevAchievement, saveError, isQuotaError, clearSaveError } = useAchievements()
@@ -292,6 +292,8 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleDevKeyPress)
   document.removeEventListener('contextmenu', handleContextMenu)
   document.removeEventListener('touchend', handleTouchEnd)
+  // App root owns the shared AudioContext; child unmounts must not close it
+  cleanupAudio()
 })
 </script>
 

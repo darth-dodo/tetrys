@@ -37,8 +37,9 @@ describe('useAudio Settings and Preferences', () => {
     vi.clearAllTimers()
   })
 
-  afterEach(() => {
-    // Cleanup after each test
+  afterEach(async () => {
+    // Cleanup after each test; unmount no longer tears down the shared AudioContext
+    await useAudio().cleanup()
     vi.clearAllTimers()
     clearLocalStorage()
   })

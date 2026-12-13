@@ -334,6 +334,22 @@ describe('useAchievements localStorage Persistence', () => {
       wrapper.unmount()
     })
 
+    it('should back up corrupted achievements data before it can be overwritten', async () => {
+      // Given: Invalid JSON in localStorage
+      localStorage.setItem('tetris_achievements', '{invalid json}')
+
+      // When: Loading achievements fails to parse
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const wrapper = mount(createAchievementsTestComponent())
+      await flushPromises()
+
+      // Then: The raw value is preserved in a .bak key
+      expect(localStorage.getItem('tetris_achievements.bak')).toBe('{invalid json}')
+
+      consoleSpy.mockRestore()
+      wrapper.unmount()
+    })
+
     it('should handle corrupted JSON in stats key gracefully', async () => {
       // Given: Invalid JSON in stats key
       localStorage.setItem('tetris_achievement_stats', 'not valid json at all')
