@@ -1,4 +1,4 @@
-import { ref, computed, onMounted, onUnmounted, getCurrentInstance } from 'vue'
+import { ref, computed, onMounted, getCurrentInstance } from 'vue'
 
 interface AudioSettings {
   musicEnabled: boolean
@@ -88,6 +88,11 @@ class MusicScheduler {
     if (!audioContext || !musicGainNode || !this.isPlaying) return
 
     const track = musicTracks[this.currentTrackId as keyof typeof musicTracks] || musicTracks.tetris
+
+    // After a throttled/hidden tab, skip missed notes instead of playing them all at once
+    if (this.nextNoteTime < audioContext.currentTime) {
+      this.nextNoteTime = audioContext.currentTime
+    }
 
     // Schedule all notes that fall within the lookahead window
     while (this.nextNoteTime < audioContext.currentTime + this.scheduleAheadTime) {
@@ -533,15 +538,12 @@ export function useAudio() {
     musicScheduler = null
   }
 
-  // Load settings on mount - only register if in component context
+  // Load settings on mount - only register if in component context.
+  // Teardown is not tied to unmount: the AudioContext is shared, so the app root calls cleanup().
   if (getCurrentInstance()) {
     onMounted(() => {
       loadSettings()
       updateVolumes()
-    })
-
-    onUnmounted(() => {
-      cleanup()
     })
   }
 
@@ -568,6 +570,7 @@ export function useAudio() {
 
     // Audio context management
     ensureAudioContextRunning,
+    cleanup,
 
     // Computed properties
     isMusicEnabled: computed(() => settings.value.musicEnabled),

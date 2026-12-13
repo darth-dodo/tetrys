@@ -411,6 +411,13 @@ export function useAchievements() {
       }
     } catch (error) {
       console.error('Failed to load achievements:', error)
+      // Keep the unreadable data so the next save does not destroy it
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (raw !== null) localStorage.setItem(`${STORAGE_KEY}.bak`, raw)
+      } catch {
+        // Storage unavailable, nothing to preserve
+      }
       // Reset to defaults on error
       unlockedAchievements.value = []
       pendingNotifications.value = []
